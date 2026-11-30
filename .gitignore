@@ -1,4 +1,3 @@
-
 *.git
 
 .terraform/
@@ -35,7 +34,7 @@ _Dispensa_Completa/
 _fonti_esterne/
 _testi_estratti/
 
-# Claude Code config - NON versionare
+# Configurazione Claude Code locale (non versionare)
 $HOME/.claude/
 
 # Sage GCP - submodule separato
