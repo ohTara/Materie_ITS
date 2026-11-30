@@ -20,6 +20,7 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 ## 🟦 Google Cloud
 
 - [2026-11-03-sage-rag-gcp-demo](gcp/2026-11-03-sage-rag-gcp-demo.md) — Progetto Sage — RAG su Google Cloud (gcp-demo-sage)
+- [2026-11-03-sage-rag-architettura](gcp/2026-11-03-sage-rag-architettura.md) — Architettura dettagliata, flusso RAG, Terraform, deploy, test (dal codice sorgente)
 
 ## 🔷 Microsoft Azure
 
@@ -29,6 +30,9 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 ## 🛡️ Project Work — Omnia System
 
 - [2026-11-omnia-system-submodule](omnia-system/2026-11-omnia-system-submodule.md) — Project Work — Omnia System (submodule Git)
+- [2026-11-omnia-system-architettura](omnia-system/2026-11-omnia-system-architettura.md) — Architettura di rete, componenti IaaS, flusso dati, guida deploy (dal submodule)
+- [2026-11-omnia-system-documentazione-tecnica](omnia-system/2026-11-omnia-system-documentazione-tecnica.md) — Documentazione tecnica Cloud DevSecOps: sicurezza, mitigazione, Checkov, Wazuh rules (dal submodule)
+- [2026-11-omnia-system-results-cli](omnia-system/2026-11-omnia-system-results-cli.txt) — Output validazione CLI e test collaudo (dal submodule)
 
 ## 🖥️ Sistemi di Virtualizzazione
 
@@ -50,13 +54,16 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 
 ## ⚡ C#
 
-- [2026-03-16-csharp](csharp/2026-03-16-csharp.md) — C# — lezione del 16/03/2026
+- [2026-03-16-csharp](csharp/2026-03-16-csharp.md) — C# — lezione del 16/03/2026 (sintassi, I/O, tipi primitivi)
 - [2026-03-25-csharp](csharp/2026-03-25-csharp.md) — C# — lezione del 25/03/2026
 - [2026-03-30-csharp](csharp/2026-03-30-csharp.md) — C# — lezione del 30/03/2026
-- [2026-04-07-csharp](csharp/2026-04-07-csharp.md) — C# — lezione del 07/04/2026
-- [2026-04-08-csharp](csharp/2026-04-08-csharp.md) — C# — lezione del 08/04/2026
+- [2026-04-07-csharp](csharp/2026-04-07-csharp.md) — C# — lezione del 07/04/2026 (ClasseEmail, ClasseProdotto)
+- [2026-04-07-csharp-email-prodotto](csharp/2026-04-07-csharp-email-prodotto.md) — Validazione nei setter, enum, object initializer, DateTime? (dal codice)
+- [2026-04-08-csharp](csharp/2026-04-08-csharp.md) — C# — lezione del 08/04/2026 (Auto, HardDisk, Persona, Libro/Autore/Editore, Rubrica)
+- [2026-04-08-csharp-classi-composte](csharp/2026-04-08-csharp-classi-composte.md) — Classi composte, enum, costruttori multipli, composizione vs ereditarietà (dal codice)
 - [2026-04-27-csharp](csharp/2026-04-27-csharp.md) — C# — lezione del 27/04/2026
 - [2026-04-30-csharp](csharp/2026-04-30-csharp.md) — C# — lezione del 30/04/2026
+- [2026-04-30-csharp-oop-solidi](csharp/2026-04-30-csharp-oop-solidi.md) — OOP: classi astratte, ereditarietà, polimorfismo, template method (EsercizioSolidi, dal codice)
 
 ## 💻 Fondamenti di Programmazione (C)
 
@@ -86,7 +93,8 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 
 ## 🌐 RESTful API
 
-- [2026-03-restful-api](restful-api/2026-03-restful-api.md) — RESTful API con Node.js
+- [2026-03-restful-api](restful-api/2026-03-restful-api.md) — RESTful API con Node.js (panoramica V1 + V2)
+- [2026-04-30-restful-api-libreria-online-v2](restful-api/2026-04-30-restful-api-libreria-online-v2.md) — libreriaOnlineV2: Express 5 + SQLite, CRUD completo, architettura a livelli (dal codice)
 
 ## 🗄️ Basi Dati
 
