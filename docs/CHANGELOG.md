@@ -9,6 +9,9 @@ Generato dalla cronologia git (99 commit; i *merge* sono omessi). Le date sono q
 
 ## Novembre 2026
 
+- `30/11` — docs: aggiunge dispense Sicurezza Informatica (2 moduli + MOC: CIA triad, threat modeling STRIDE/PASTA/ATT&CK, risk assessment, framework NIST/ISO/CIS; entropia password, Argon2id/bcrypt/PBKDF2, salting, pepper, MFA FIDO2/TOTP, password manager)
+- `30/11` — docs: aggiunge documentazione Echoes of the Crypt v1.5 (consegna esame: 4 personaggi, 15 oggetti, 6 sinergie, negozio, seed, profili, SQLite v4, audio/grafica generati, 62 test, PyInstaller)
+- `30/11` — docs: aggiunge documentazione dettagliata C# 27/04/2026 — TesseraSanitaria (enum, DateOnly, required, validazione, IsInScadenza, object initializer vs costruttore posizionale)
 - `03/11` — feat: abilita Firestore Vector Search e Vertex AI embedding reali per Sage RAG
 - `03/11` — feat(cloud): integrate gcp-demo-sage project into unified ITS portfolio
 - `02/11` — Aggiunge lab 07 AWS

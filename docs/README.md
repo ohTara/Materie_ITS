@@ -50,6 +50,7 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 - [2026-10-18-polimorfismo-moduli](python/2026-10-18-polimorfismo-moduli.md) — Python — polimorfismo, operator overloading e moduli (18/10/2026)
 - [2026-10-19-classi-ereditarieta-file](python/2026-10-19-classi-ereditarieta-file.md) — Python — classi, ereditarietà e file (19/10/2026)
 - [2026-10-22-echoes-of-the-crypt](python/2026-10-22-echoes-of-the-crypt.md) — Python — progetto "Echoes of the Crypt" (22–23/10/2026)
+- [2026-11-30-echoes-of-the-crypt-v1.5-exam](python/2026-11-30-echoes-of-the-crypt-v1.5-exam.md) — Echoes of the Crypt v1.5 — consegna esame: 4 personaggi, 15 oggetti, 6 sinergie, negozio, seed, profili, SQLite v4, audio/grafica generati, 62 test, PyInstaller (30/11/2026)
 - [2026-10-27-modulo-os](python/2026-10-27-modulo-os.md) — Python — il modulo `os` (27/10/2026)
 
 ## ⚡ C#
@@ -62,6 +63,7 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 - [2026-04-08-csharp](csharp/2026-04-08-csharp.md) — C# — lezione del 08/04/2026 (Auto, HardDisk, Persona, Libro/Autore/Editore, Rubrica)
 - [2026-04-08-csharp-classi-composte](csharp/2026-04-08-csharp-classi-composte.md) — Classi composte, enum, costruttori multipli, composizione vs ereditarietà (dal codice)
 - [2026-04-27-csharp](csharp/2026-04-27-csharp.md) — C# — lezione del 27/04/2026
+- [2026-04-27-csharp-tessera-sanitaria](csharp/2026-04-27-csharp-tessera-sanitaria.md) — TesseraSanitaria: enum, DateOnly, required, validazione, IsInScadenza (dal codice)
 - [2026-04-30-csharp](csharp/2026-04-30-csharp.md) — C# — lezione del 30/04/2026
 - [2026-04-30-csharp-oop-solidi](csharp/2026-04-30-csharp-oop-solidi.md) — OOP: classi astratte, ereditarietà, polimorfismo, template method (EsercizioSolidi, dal codice)
 
@@ -89,7 +91,12 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 
 ## 🛡️ Sicurezza informatica
 
-- [2026-03-sicurezza-informatica](sicurezza-informatica/2026-03-sicurezza-informatica.md) — Sicurezza informatica
+- [2026-03-sicurezza-informatica](sicurezza-informatica/2026-03-sicurezza-informatica.md) — Sicurezza informatica (dispense originali)
+
+### 📚 Dispense Sicurezza Informatica (da PDF corso, 30/11/2026)
+- [01-cybersecurity-fondamenti](dispense/sicurezza-informatica/01-cybersecurity-fondamenti.md) — Modulo 01: CIA triad, threat modeling (STRIDE/PASTA/ATT&CK), risk assessment, framework (NIST CSF, ISO 27001, CIS Controls)
+- [02-password-management](dispense/sicurezza-informatica/02-password-management.md) — Modulo 02: Entropia, hashing lento (Argon2id, bcrypt, PBKDF2), salting, pepper, MFA (FIDO2/TOTP), password manager
+- [_MOC](dispense/sicurezza-informatica/_MOC.md) — Map of Content: 7 moduli principali (crittografia simmetrica/asimmetrica, DES/AES, Diffie-Hellman, RSA, certificati), approfondimenti, laboratori
 
 ## 🌐 RESTful API
 
