@@ -4,7 +4,7 @@ subject: "Sicurezza Informatica"
 tags: [sicurezza, cybersecurity, crittografia, ITS, dispense]
 created: 2026-11-30
 updated: 2026-11-30
-status: "in progress"
+status: "completed"
 source_folder: "Sicurezza_informatica/"
 source_docs: "docs/sicurezza-informatica/2026-03-sicurezza-informatica.md"
 ---
@@ -70,10 +70,10 @@ source_docs: "docs/sicurezza-informatica/2026-03-sicurezza-informatica.md"
 - [x] 05 - Diffie-Hellman-Merkle Key Exchange
 - [x] 06 - RSA Crittografia a Chiave Pubblica
 - [x] 07 - Certificati Digitali e Hashing
-- [ ] Approfondimenti (6 file)
-- [ ] Laboratori pratici (2 file)
-- [ ] Revisione incrociata wikilinks
-- [ ] Aggiunta tag Obsidian coerenti
+- [x] Approfondimenti (6 file)
+- [x] Laboratori pratici (2 file)
+- [x] Revisione incrociata wikilinks
+- [x] Aggiunta tag Obsidian coerenti
 
 ---
 

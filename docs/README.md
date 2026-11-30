@@ -51,6 +51,7 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 - [2026-10-19-classi-ereditarieta-file](python/2026-10-19-classi-ereditarieta-file.md) — Python — classi, ereditarietà e file (19/10/2026)
 - [2026-10-22-echoes-of-the-crypt](python/2026-10-22-echoes-of-the-crypt.md) — Python — progetto "Echoes of the Crypt" (22–23/10/2026)
 - [2026-11-30-echoes-of-the-crypt-v1.5-exam](python/2026-11-30-echoes-of-the-crypt-v1.5-exam.md) — Echoes of the Crypt v1.5 — consegna esame: 4 personaggi, 15 oggetti, 6 sinergie, negozio, seed, profili, SQLite v4, audio/grafica generati, 62 test, PyInstaller (30/11/2026)
+- [2026-11-30-echoes-of-the-crypt-mermaid-presentation](python/echoes-of-the-crypt-mermaid-presentation.md) — **Diagrammi Mermaid per presentazione**: architettura moduli, state machine, classi Entita/Giocatore/Nemico, spiegazione self/self._/self.__, @property/@classmethod, pattern (Factory, Template Method, Strategy, Repository), generazione dungeon BFS, schema SQLite v4 ER, audio sintesi, grafica sprite, sinergie oggetti, 62 test structure, 8 risposte pronte domande esame, sequence diagram avvio (30/11/2026)
 - [2026-10-27-modulo-os](python/2026-10-27-modulo-os.md) — Python — il modulo `os` (27/10/2026)
 
 ## ⚡ C#
@@ -91,12 +92,29 @@ Cronologia: [CHANGELOG.md](CHANGELOG.md)
 
 ## 🛡️ Sicurezza informatica
 
-- [2026-03-sicurezza-informatica](sicurezza-informatica/2026-03-sicurezza-informatica.md) — Sicurezza informatica (dispense originali)
+- [2026-03-sicurezza-informatica](sicurezza-informatica/2026-03-sicurezza-informatica.md) — Sicurezza informatica (dispense originali PDF + riassunto)
 
-### 📚 Dispense Sicurezza Informatica (da PDF corso, 30/11/2026)
+### 📚 Dispense Sicurezza Informatica (da 7 PDF corso + approfondimenti, 30/11/2026)
+- [_MOC](dispense/sicurezza-informatica/_MOC.md) — **Map of Content**: indice navigazione completa (7 moduli + 6 approfondimenti + 2 lab)
 - [01-cybersecurity-fondamenti](dispense/sicurezza-informatica/01-cybersecurity-fondamenti.md) — Modulo 01: CIA triad, threat modeling (STRIDE/PASTA/ATT&CK), risk assessment, framework (NIST CSF, ISO 27001, CIS Controls)
 - [02-password-management](dispense/sicurezza-informatica/02-password-management.md) — Modulo 02: Entropia, hashing lento (Argon2id, bcrypt, PBKDF2), salting, pepper, MFA (FIDO2/TOTP), password manager
-- [_MOC](dispense/sicurezza-informatica/_MOC.md) — Map of Content: 7 moduli principali (crittografia simmetrica/asimmetrica, DES/AES, Diffie-Hellman, RSA, certificati), approfondimenti, laboratori
+- [03-introduzione-crittografia](dispense/sicurezza-informatica/03-introduzione-crittografia.md) — Modulo 03: Simmetrica vs asimmetrica, modalità operative (ECB/CBC/CTR/GCM/CCM), AEAD, integrità/autenticità
+- [04-crittografia-des-aes](dispense/sicurezza-informatica/04-crittografia-des-aes.md) — Modulo 04: Feistel (DES/3DES), SPN (AES/Rijndael), S-Box, MixColumns, key expansion, GCM/CCM
+- [05-diffie-hellman-key-exchange](dispense/sicurezza-informatica/05-diffie-hellman-key-exchange.md) — Modulo 05: DH classico, ECDH (X25519/P-256), forward secrecy (DHE/ECDHE), MitM, TLS 1.3
+- [06-rsa-crittografia-pubblica](dispense/sicurezza-informatica/06-rsa-crittografia-pubblica.md) — Modulo 06: Fattorizzazione, OAEP/PSS padding, CRT, Bleichenbacher, side-channel, PQC migration
+- [07-certificati-hashing](dispense/sicurezza-informatica/07-certificati-hashing.md) — Modulo 07: X.509 v3, PKI, catena fiducia, CRL/OCSP/CT, SHA-2/3, SHAttered, TLS certs
+
+#### 📂 Approfondimenti
+- [aritmetica-modulare](dispense/sicurezza-informatica/approfondimenti/aritmetica-modulare.md) — Base matematica: congruenze, inverso modulare, CRT, Eulero/Fermat, gruppi ciclici, campi finiti, DLP
+- [feistel-aes-key-expansion](dispense/sicurezza-informatica/approfondimenti/feistel-aes-key-expansion.md) — Feistel vs SPN, AES key schedule dettagliato (128/192/256), RotWord/SubWord/Rcon, vettori test NIST
+- [shattered-sha1-collision](dispense/sicurezza-informatica/approfondimenti/shattered-sha1-collision.md) — SHAttered 2017: collisione identica-prefisso SHA-1 (2^63), impatto Git/cert/TLS, lezioni PQC
+- [entropy-compression-demo](dispense/sicurezza-informatica/approfondimenti/entropy-compression-demo.md) — Script Python analisi entropia Shannon + compressione (rileva cifrato/packed/malware)
+- [rsa-paper](dispense/sicurezza-informatica/approfondimenti/rsa-paper.md) — Paper originale Rivest-Shamir-Adleman 1978 (CACM), confronto 1978 vs 2026
+- [arte-inganno](dispense/sicurezza-informatica/approfondimenti/arte-inganno.md) — Social engineering: phishing/spear/whaling/vishing/smishing/pretexting/baiting, BEC, difesa a strati
+
+#### 🧪 Laboratori
+- [cifratura-file-enc](dispense/sicurezza-informatica/lab/cifratura-file-enc.md) — Analisi 3 file `.enc` (48 byte) vs `messaggio.txt` (30 byte): identifica AES-CBC + PKCS#7, IV, chiave
+- [hash-verifica-integrita](dispense/sicurezza-informatica/lab/hash-verifica-integrita.md) — Verifica integrità: SHA-256/BLAKE3/HMAC, AWS S3 checksum, Git SHA-256 migration, CI/CD
 
 ## 🌐 RESTful API
 

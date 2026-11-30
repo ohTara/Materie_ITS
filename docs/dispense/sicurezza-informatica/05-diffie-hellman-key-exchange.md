@@ -1,342 +1,326 @@
 ---
-title: "05 — Diffie-Hellman-Merkle Key Exchange"
+title: "05 — Diffie-Hellman-Merkle Key Exchange: DH, ECDH, Forward Secrecy"
 subject: "Sicurezza Informatica"
 module: "05"
-tags: [sicurezza, diffie-hellman, dh, ecdh, logaritmo-discreto, forward-secrecy, man-in-the-middle, key-exchange]
-source_pdf: "Sicurezza_informatica/05. Diffie-Hellman-Merkle Key Exchange _v3.4.4.pdf"
+tags: [sicurezza, diffie-hellman, ecdh, key-exchange, forward-secrecy, man-in-the-middle, logaritmo-discreto]
 created: 2026-11-30
 updated: 2026-11-30
 status: "completed"
+source_pdf: "Sicurezza_informatica/05. Diffie-Hellman-Merkle Key Exchange _v3.4.4.pdf"
 parent_moc: "[[_MOC]]"
 ---
 
-# 05 — Diffie-Hellman-Merkle Key Exchange
+# 05 — Diffie-Hellman-Merkle Key Exchange: DH, ECDH, Forward Secrecy
 
-> [[_MOC|← Torna al MOC Sicurezza Informatica]] | **Precedente:** [[04-crittografia-des-aes|04 — Crittografia DES e AES]] | **Successivo:** [[06-rsa-crittografia-pubblica|06 — RSA Crittografia a Chiave Pubblica]]
-
----
-
-## 📖 Abstract
-
-Il **Diffie-Hellman-Merkle (DH)** è il protocollo fondativo per lo **scambio chiavi su canale insicuro** (1976). Permette a due parti di derivare un segreto condiviso senza trasmetterlo. Varianti: **DH finito (mod p)**, **ECDH** (curve ellittiche), **X25519/X448** (curve Montgomery, moderne). Base per **Forward Secrecy** in TLS, Signal, WireGuard, SSH. Vulnerabile a **Man-in-the-Middle** senza autenticazione.
+> **Abstract** — Il protocollo **Diffie-Hellman-Merkle (1976)** rivoluzionò la crittografia permettendo a due parti di accordarsi su una chiave segreta su canale pubblico. Questo modulo copre: DH classico (gruppi moltiplicativi $Z_p^*$), **ECDH** (curve ellittiche), **logaritmo discreto** come assunzione di sicurezza, **Forward Secrecy**, attacchi **Man-in-the-Middle**, e uso in **TLS 1.3**.
 
 ---
 
-## 🧠 Teoria
+## 🎯 Obiettivi di Apprendimento
 
-### Problema: Scambio Chiavi su Canale Insicuro
+Al termine del modulo sarai in grado di:
+- Eseguire a mano uno scambio **DH** e **ECDH** con numeri piccoli
+- Spiegare l'**assunzione DLP** (Discrete Logarithm Problem) e **CDH/DDH**
+- Distinguere **DH statico** vs **Ephemeral (DHE/ECDHE)** → **Forward Secrecy**
+- Analizzare attacco **Man-in-the-Middle** e contromisure (autenticazione, certificati)
+- Configurare gruppi DH sicuri (RFC 7919 `ffdhe2048/3072/4096/6144/8192`, curve `X25519`, `P-256`, `P-384`)
+- Mappare DH/ECDH in **TLS 1.2/1.3** key schedule
 
-Prima del 1976: distribuzione chiavi simmetriche richiedeva canale sicuro (corriere, incontro fisico). **Diffie, Hellman, Merkle** (e indipendentemente **Ellis, Cocks, Williamson** GCHQ 1969-73, classificato) risolvono: due parti creano segreto condiviso scambiando solo **informazioni pubbliche**.
+---
 
-### DH Classico (Finite Field, $\mathbb{Z}_p^*$)
+## 📖 Teoria
+
+### 1. Il Problema: Key Distribution Prima di DH
+
+Prima del 1976: **Key distribution problem** — come condividere chiave simmetrica su canale insicuro?
+- Corriere fisico (costoso, non scalabile)
+- Key Distribution Center (KDC, Kerberos) — single point of failure/trust
+- Public key crypto (RSA 1977) — ma DH arrivò prima!
+
+> [!NOTE] **Merkle's Puzzles (1974)**
+> Ralph Merkle propose schema quadratico: Alice crea $N$ puzzle, Bob ne risolve uno → $O(N)$ lavoro per legittimi, $O(N^2)$ per attacker. Ispirò Diffie-Hellman.
+
+### 2. Diffie-Hellman Classico ($Z_p^*$)
 
 #### Setup (Parametri Pubblici)
-- $p$ = **primo grande** (safe prime: $p = 2q+1$ con $q$ primo), oggi **≥ 2048 bit** (3072/4096 raccomandati)
-- $g$ = **generatore** del sottogruppo di ordine $q$ (spesso $g=2$ o $5$ per safe prime)
-
-> [!info] **Safe Prime**
-> $p = 2q+1$ dove $q$ primo → sottogruppo ordine $q$ privo di sottogruppi piccoli → resiste attacchi Pohlig-Hellman. RFC 3526 / RFC 7919 definiscono gruppi standard (ffdhe2048, ffdhe3072, ffdhe4096).
+- **$p$**: numero primo grande (es. 2048+ bit), **safe prime** $p = 2q + 1$ con $q$ primo
+- **$g$**: generatore del sottogruppo di ordine $q$ (es. $g=2$ per safe prime)
 
 #### Protocollo
+```
+Alice                                    Bob
+──────────────────────────────────────────────────────
+Sceglie a ←$ {1..q-1}                  Sceglie b ←$ {1..q-1}
+Calcola A = g^a mod p                  Calcola B = g^b mod p
+        A ──────────────────────►
+        ◄────────────────────── B
+Calcola s = B^a mod p = g^(ab) mod p   Calcola s = A^b mod p = g^(ab) mod p
+```
+**Chiave condivisa**: $s = g^{ab} \bmod p$
 
-| Alice (A) | Pubblico | Bob (B) |
+#### Esempio Numerico (Toy)
+$p = 23$, $g = 5$ (generatore modulo 23)
+- Alice: $a = 6$ → $A = 5^6 \bmod 23 = 15625 \bmod 23 = 8$
+- Bob: $b = 15$ → $B = 5^{15} \bmod 23 = 30517578125 \bmod 23 = 19$
+- Alice: $s = 19^6 \bmod 23 = 47045881 \bmod 23 = 2$
+- Bob: $s = 8^{15} \bmod 23 = 35184372088832 \bmod 23 = 2$ ✅
+
+### 3. Assunzioni di Sicurezza
+
+| Problema | Definizione | Relazione |
 |---|---|---|
-| Sceglie $a \xleftarrow{\$} [2, q-2]$ | | Sceglie $b \xleftarrow{\$} [2, q-2]$ |
-| Calcola $A = g^a \bmod p$ | $A \longrightarrow$ | |
-| | $\longleftarrow B$ | Calcola $B = g^b \bmod p$ |
-| Calcola $s = B^a \bmod p = g^{ab} \bmod p$ | | Calcola $s = A^b \bmod p = g^{ab} \bmod p$ |
+| **DLP** (Discrete Log Problem) | Dato $g, g^x \bmod p$, trovare $x$ | Base |
+| **CDH** (Computational DH) | Dato $g, g^a, g^b$, calcolare $g^{ab}$ | DLP → CDH |
+| **DDH** (Decisional DH) | Distinguere $(g^a, g^b, g^{ab})$ da $(g^a, g^b, g^c)$ casuale | CDH → DDH (più forte) |
 
-**Segreto condiviso**: $s = g^{ab} \bmod p$ → deriva chiave simmetrica via KDF (HKDF).
+> [!IMPORTANT] **Sicurezza DH = DLP in $Z_p^*$**
+> - **Index Calculus** (sub-esponenziale): $L_p[1/3, c]$ → richiede $p$ ≥ 2048 bit (2024), 3072+ bit raccomandato
+> - **Number Field Sieve (NFS)**: algoritmo più efficiente per DLP in $Z_p^*$
+> - **Logjam attack (2015)**: precomputazione per $p$ 512/1024 bit comuni → **usa gruppi RFC 7919 standardizzati**
 
-#### Sicurezza: Logaritmo Discreto (DLP)
-
-Dato $g, p, g^a \bmod p$ → **trovare $a$** = **Discrete Logarithm Problem (DLP)**.
-- **Classico**: sub-esponenziale (Number Field Sieve) → $L_p[1/3]$
-- **Quantum (Shor)**: **polinomiale** → **DH rotto da CRQC**
-
-| Dimensione $p$ | Sicurezza classica | Equivalente simmetrico | Stato |
-|---|---|---|---|
-| 1024 bit | ~80 bit | **Inaccettabile** (Logjam 2015) | ❌ Deprecato |
-| 2048 bit | ~112 bit | AES-128 | ⚠️ Legacy, migrare |
-| 3072 bit | ~128 bit | AES-128 | ✅ Minimo raccomandato |
-| 4096 bit | ~150 bit | AES-192 | ✅ Preferito per nuovo |
-
-> [!warning] **Logjam Attack (2015)**
-> Precomputation per gruppi comuni 1024-bit (es. Oakley Group 1, 2) → break in tempo reale. **Non usare gruppi < 2048 bit**. Usa gruppi RFC 7919 (ffdhe2048/3072/4096) o **ECDH**.
-
-### ECDH — Elliptic Curve Diffie-Hellman
+### 4. Elliptic Curve Diffie-Hellman (ECDH)
 
 Stesso protocollo, gruppo = **punti su curva ellittica** $E(\mathbb{F}_p)$.
 
-$$ E: y^2 = x^3 + ax + b \bmod p $$
-
-| Proprietà | DH Classico | ECDH |
-|---|---|---|
-| Gruppo | $\mathbb{Z}_p^*$ (moltiplicativo) | $E(\mathbb{F}_p)$ (additivo) |
-| Operazione | $g^a \bmod p$ | $a \cdot G$ (scalar multiplication) |
-| DLP | DLP in $\mathbb{Z}_p^*$ | **ECDLP** (Elliptic Curve DLP) |
-| Complessità classica | Sub-esponenziale $L[1/3]$ | **Esponenziale** $\mathcal{O}(\sqrt{n})$ |
-| Dimensione chiave per 128-bit | 3072 bit | **256 bit** |
-| Efficienza | Lento, chiavi grandi | **Veloce, chiavi piccole** |
-
-> [!info] **ECDLP = Difficile**
-> Nessun algoritmo sub-esponenziale noto per curve generiche. Attacco migliore: Pollard's Rho $\mathcal{O}(\sqrt{n})$. Curva 256 bit ≈ 128-bit sicurezza.
-
-#### Curve Standard
-
-| Curva | Equazione | Campo | Uso | Stato |
+#### Curve Standard (NIST / IETF)
+| Curva | Equazione | Campo | Bit sicurezza | Uso |
 |---|---|---|---|---|
-| **NIST P-256** (secp256r1) | $y^2 = x^3 - 3x + b$ | $\mathbb{F}_p$ | TLS, JWT ES256 | ✅ Standard, sospetti NSA (costanti) |
-| **NIST P-384** | $y^2 = x^3 - 3x + b$ | $\mathbb{F}_p$ | TLS, alta sicurezza | ✅ |
-| **secp256k1** | $y^2 = x^3 + 7$ | $\mathbb{F}_p$ | Bitcoin, Ethereum | ✅ Koblitz, efficiente |
-| **Curve25519** (X25519) | $y^2 = x^3 + 486662x^2 + x$ | $\mathbb{F}_{2^{255}-19}$ | **TLS 1.3, Signal, WireGuard, SSH** | ✅ **Preferita moderna** |
-| **Curve448** (X448) | Simile | $\mathbb{F}_{2^{448}-2^{224}-1}$ | Alta sicurezza (224-bit) | ✅ RFC 7748 |
+| **P-256** (secp256r1) | $y^2 = x^3 - 3x + b$ | $\mathbb{F}_p$ ($p \approx 2^{256}$) | 128 | TLS 1.2/1.3, JWT, WebAuthn |
+| **P-384** (secp384r1) | simile | $\mathbb{F}_p$ | 192 | Top secret (NSA Suite B) |
+| **P-521** (secp521r1) | simile | $\mathbb{F}_p$ | 256 | Raro (lento) |
+| **X25519** (Curve25519) | $y^2 = x^3 + 486662x^2 + x$ | $\mathbb{F}_{2^{255}-19}$ | 128 | **Default moderno** (TLS 1.3, Signal, WireGuard, SSH) |
+| **X448** (Curve448) | simile | $\mathbb{F}_{2^{448}-2^{224}-1}$ | 224 | Alta sicurezza |
 
-> [!checkmark] **Perché X25519/X448 (RFC 7748) sono preferite**
-> - **Montgomery ladder**: costante-tempo naturale, side-channel resistant
-> - **Nessuna validazione punto** richiesta (coordinate $x$ only)
-> - **Twist-secure**: curve twist anche sicure (no invalid curve attacks)
-> - **Parametri nothing-up-my-sleeve** (486662 = minimo $A$ tale che ordine $= 4 \times \text{primo}$)
-> - **Niente brevetti**, implementazioni diffuse (libsodium, OpenSSL, Go, Rust)
+> [!TIP] **Perché X25519 > P-256?**
+> - **Montgomery ladder**: constant-time by design (no branch su bit segreto)
+> - **No parameter validation** richiesta (punti sempre su curva/twist sicuro)
+> - **Performance**: ~3x più veloce P-256 software
+> - **Nessun seed NIST sospetto** (nothing-up-my-sleeve: $A=486662$)
 
-### Ephemeral DH (DHE / ECDHE) — Forward Secrecy
+#### ECDH Protocollo
+```
+Alice                                    Bob
+──────────────────────────────────────────────────────
+Sceglie a ←$ {1..n-1}                  Sceglie b ←$ {1..n-1}
+Calcola A = a·G (scalar mult)          Calcola B = b·G
+        A ──────────────────────►
+        ◄────────────────────── B
+Calcola s = a·B = ab·G                 Calcola s = b·A = ab·G
+```
+- $G$ = generatore (base point), ordine $n$ (primo)
+- Chiave condivisa = coordinata $x$ di $s$ (poi KDF → chiave simmetrica)
 
-> [!important] **Static DH = NO Forward Secrecy**
-> Se chiave privata $a$ compromessa → **tutte sessioni passate** decifrabili (registrate).
+### 5. Static vs Ephemeral — Forward Secrecy
 
-| Modalità | Chiave privata | Forward Secrecy | Uso |
+| Tipo | Chiave | Forward Secrecy | Uso |
 |---|---|---|---|
-| **Static DH** | Fissa a lungo termine | ❌ | Mai per TLS |
-| **Ephemeral (DHE/ECDHE)** | Nuova per sessione | ✅ | **Obbligatorio TLS 1.3** |
+| **DH statico** | $a, b$ fissi, certificati | ❌ No | Raro (email encryption legacy) |
+| **DHE** (DH Ephemeral) | $a, b$ nuovi per sessione | ✅ Sì | TLS 1.2 `DHE_RSA`, `DHE_DSS` |
+| **ECDHE** (EC DH Ephemeral) | $a, b$ nuovi per sessione | ✅ Sì | **TLS 1.2/1.3 default** |
 
-**TLS 1.3**: Solo `(EC)DHE` + AEAD. RSA key transport **rimosso**. Chiavi derivate via **HKDF** da shared secret.
+> [!WARNING] **Forward Secrecy = Protezione Storico**
+> - **Con FS**: Compromissione chiave privata server **oggi** ≠ decifra sessioni **passate** (chiavi effimere distrutte)
+> - **Senza FS** (RSA key exchange): Chiave privata server decifra **tutto il traffico registrato** (premaster secret cifrato con chiave pubblica)
+> - **TLS 1.3**: **Solo ECDHE/DHE** — RSA key exchange **rimosso**
 
-### Man-in-the-Middle (MitM) su DH
+### 6. Man-in-the-Middle (MitM) su DH
 
-> [!danger] **DH da solo NON autentica le parti**
-> Attacker (Mallory) intercetta $A, B$, sostituisce con $A_M, B_M$ → stabilisce $s_{AM}$ con Alice, $s_{BM}$ con Bob → decifra/rigenera tutto.
+DH **non autentica** le parti → vulnerabile a MitM passivo/attivo.
 
 ```
-Alice                    Mallory                    Bob
-  │                         │                         │
-  ├── A = g^a ─────────────►│                         │
-  │                         ├── A_M = g^m ──────────►│
-  │                         │◄─────── B_M = g^m ─────┤
-  │◄──────── B_M = g^m ────┤                         │
-  │                         │                         │
-s_AM = g^{am}          s_BM = g^{bm}            s_BM = g^{bm}
+Alice                                    Mallory                                    Bob
+──────────────────────────────────────────────────────────────────────────────────
+Sceglie a                              Intercetta A
+Calcola A = g^a                        Sceglie m_A
+        A ──────────────────────►      Calcola M_A = g^m_A
+                                       M_A ──────────────────────►
+                                       ◄────────────────────── B
+                                       Sceglie m_B
+                                       Calcola M_B = g^m_B
+                                       M_B ──────────────────────►
+Calcola s_A = M_A^a                    Calcola s_B = M_B^b
+                                       Calcola s_M_A = A^m_A, s_M_B = B^m_B
 ```
+**Risultato**: Alice condivide $s_A$ con Mallory, Bob condivide $s_B$ con Mallory. Mallory decifra/rigira tutto.
 
-**Contromisure:**
-1. **Autenticazione chiavi pubbliche** → Certificati X.509 (TLS), chiavi pre-condivise (WireGuard), TOFU + verification (Signal)
-2. **Firma ephemeral public key** → TLS: `CertificateVerify` firma `ClientHello...ServerHello...params` con chiave privata certificato
-3. **PAKE** (Password Authenticated Key Exchange) → SPAKE2, OPAQUE (nessun PKI)
+#### Contromisure: Autenticazione
+| Metodo | Descrizione | Esempio |
+|---|---|---|
+| **Firma digitale** | Alice firma $A$, Bob firma $B$ con chiavi private a lungo termine | TLS: certificato + `CertificateVerify` |
+| **PSK** (Pre-Shared Key) | Chiave simmetrica pre-condivisa autentica scambio | TLS-PSK, WireGuard |
+| **PAKE** (Password-Authenticated KE) | Password bassa entropia → chiave alta entropia (SRP, OPAQUE) | SRP (TLS-SRP), OPAQUE (moderno) |
+| **TOFU** (Trust On First Use) | Accetta prima chiave, verifica successive | SSH (known_hosts) |
 
-### Key Derivation da Shared Secret
+### 7. Gruppi DH Sicuri (RFC 7919) — **Usa Questi!**
 
-Il shared secret $s = g^{ab}$ (o $x$-coord ECDH) **non è uniformemente casuale** → **HKDF obbligatorio**.
+| Gruppo | Primo $p$ | Generatore $g$ | Bit sicurezza | TLS name |
+|---|---|---|---|---|
+| **ffdhe2048** | 2048 bit | 2 | 112 | `ffdhe2048` |
+| **ffdhe3072** | 3072 bit | 2 | 128 | `ffdhe3072` |
+| **ffdhe4096** | 4096 bit | 2 | 150 | `ffdhe4096` |
+| **ffdhe6144** | 6144 bit | 2 | 176 | `ffdhe6144` |
+| **ffdhe8192** | 8192 bit | 2 | 200 | `ffdhe8192` |
 
-```python
-# RFC 5869 HKDF
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives import hashes
+> [!NOTE] **Perché $g=2$?**
+> Per safe prime $p = 2q+1$, $g=2$ genera sottogruppo ordine $q$ (evita small subgroup attacks). Standardizzato, testato, no "nothing-up-my-sleeve" dubbi.
 
-shared_secret = ...  # output ECDH (32 byte per X25519)
-salt = os.urandom(16)  # opzionale ma raccomandato
-info = b"TLS 1.3 handshake"  # context binding
+### 8. TLS 1.3 Key Schedule con (EC)DHE
 
-hkdf = HKDF(
-    algorithm=hashes.SHA256(),
-    length=32 + 32 + 16,  # client_enc + server_enc + auth
-    salt=salt,
-    info=info
-)
-key_material = hkdf.derive(shared_secret)
 ```
+ClientHello (key_share: X25519 pubkey)  ──────►
+                                              ServerHello (key_share: X25519 pubkey)
+                                              Certificate + CertificateVerify
+                                              Finished
+◄────────────────────────────────────────
+Client Finished
+```
+- **ECDHE** obbligatorio (X25519 preferito, P-256 fallback)
+- **0-RTT** (early data) usa PSK, **non ha FS** per dati 0-RTT
+- **Key Schedule**: HKDF-Extract/Expand da `ECDHE shared secret` + `PSK` (se presente) → `handshake_traffic_secret` → `client/server_handshake_traffic_secret` → `application_traffic_secret`
 
 ---
 
 ## 🧪 Laboratorio / Esempi Pratici
 
-### Python: X25519 ECDH con cryptography
-
+### Esercizio 1: DH Classico a Mano (Numeri Piccoli)
 ```python
-# pip install cryptography
+def mod_pow(base: int, exp: int, mod: int) -> int:
+    result = 1
+    base %= mod
+    while exp > 0:
+        if exp & 1:
+            result = (result * base) % mod
+        base = (base * base) % mod
+        exp >>= 1
+    return result
+
+# Parametri toy
+p = 23
+g = 5
+
+# Alice
+a = 6
+A = mod_pow(g, a, p)
+print(f"Alice: a={a}, A={A}")
+
+# Bob
+b = 15
+B = mod_pow(g, b, p)
+print(f"Bob: b={b}, B={B}")
+
+# Shared secret
+s_alice = mod_pow(B, a, p)
+s_bob = mod_pow(A, b, p)
+print(f"Shared secret Alice: {s_alice}")
+print(f"Shared secret Bob: {s_bob}")
+assert s_alice == s_bob == 2
+```
+
+### Esercizio 2: ECDH con X25519 (cryptography)
+```python
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives import hashes
-import os
-
-# Alice genera coppia chiavi
-alice_private = X25519PrivateKey.generate()
-alice_public = alice_private.public_key()
-
-# Bob genera coppia chiavi
-bob_private = X25519PrivateKey.generate()
-bob_public = bob_private.public_key()
-
-# Scambio chiavi pubbliche (su canale pubblico)
-# Alice calcola shared secret
-alice_shared = alice_private.exchange(bob_public)
-
-# Bob calcola shared secret (identico)
-bob_shared = bob_private.exchange(alice_public)
-
-assert alice_shared == bob_shared
-print(f"Shared secret: {alice_shared.hex()}")
-
-# Deriva chiavi simmetriche con HKDF
-salt = os.urandom(16)
-info = b"my-app-session-v1"
-
-hkdf = HKDF(
-    algorithm=hashes.SHA256(),
-    length=64,  # 32 enc + 32 mac
-    salt=salt,
-    info=info
-)
-key_material = hkdf.derive(alice_shared)
-
-enc_key = key_material[:32]
-mac_key = key_material[32:]
-print(f"Enc key: {enc_key.hex()}")
-print(f"MAC key: {mac_key.hex()}")
-```
-
-### Python: DH Classico (Finite Field) — Solo Didattico
-
-```python
-# SOLO SCOPO EDUCATIVO — USA X25519 IN PRODUZIONE
-from cryptography.hazmat.primitives.asymmetric import dh
-from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from cryptography.hazmat.primitives import hashes
-import os
-
-# Parametri RFC 3526 Group 14 (2048-bit MODP)
-# p = 2^2048 - 2^1984 - 1 + 2^64 * { [2^1918 pi] + 124476 }
-# g = 2
-parameters = dh.DHParameterNumbers(
-    p=0xFFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD129024E088A67CC74020BBEA63B139B22514A08798E3404DDEF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7EDEE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3DC2007CB8A163BF0598DA48361C55D39A69163FA8FD24CF5F83655D23DCA3AD961C62F356208552BB9ED529077096966D670C354E4ABC9804F1746C08CA18217C32905E462E36CE3BE39E772C180E86039B2783A2EC07A28FB5C55DF06F4C52C9DE2BCBF6955817183995497CEA956AE515D2261898FA051015728E5A8AACAA68FFFFFFFFFFFFFFFF,
-    g=2
-).parameters()
 
 # Generazione chiavi
-alice_private = parameters.generate_private_key()
-bob_private = parameters.generate_private_key()
+alice_priv = X25519PrivateKey.generate()
+bob_priv = X25519PrivateKey.generate()
 
-alice_public = alice_private.public_key()
-bob_public = bob_private.public_key()
+alice_pub = alice_priv.public_key()
+bob_pub = bob_priv.public_key()
 
-# Shared secret
-alice_shared = alice_private.exchange(bob_public)
-bob_shared = bob_private.exchange(alice_public)
+# Scambio (simulato rete)
+alice_shared = alice_priv.exchange(bob_pub)  # 32 byte
+bob_shared = bob_priv.exchange(alice_pub)    # 32 byte
 
 assert alice_shared == bob_shared
-print(f"DH-2048 shared secret: {alice_shared.hex()[:64]}...")
+print(f"Shared secret (x-coord): {alice_shared.hex()}")
 
-# HKDF
-hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=os.urandom(16), info=b"dh-demo")
+# KDF per chiavi simmetriche (come TLS)
+hkdf = HKDF(hashes.SHA256(), 32, b"tls13 key expansion", b"handshake traffic secret")
 key = hkdf.derive(alice_shared)
 print(f"Derived key: {key.hex()}")
 ```
 
-### Bash: OpenSSL DH/ECDH Demo
+### Esercizio 3: Validazione Parametri DH (Anti-Small-Subgroup)
+```python
+# Server deve validare chiave pubblica client in DH classico
+def validate_dh_public_key(y: int, p: int, q: int) -> bool:
+    """
+    Verifica: 1 < y < p-1  E  y^q ≡ 1 (mod p)
+    Prevenzione: small subgroup attack, invalid curve attack
+    """
+    if not (1 < y < p - 1):
+        return False
+    # Verifica ordine: y^q ≡ 1 mod p (appartiene a sottogruppo ordine q)
+    return pow(y, q, p) == 1
 
-```bash
-#!/usr/bin/env bash
-# openssl-dh-demo.sh — Richiede OpenSSL 3.0+
+# In ECDH (X25519): validazione AUTOMATICA!
+# Montgomery ladder accetta qualsiasi 32 byte come public key
+# Punti non sulla curva → twist sicuro (ordine 4·p') → contributo nullo
+# Nessuna validazione esplicita necessaria → **grande vantaggio X25519**
+```
 
-echo "=== Generazione parametri DH (RFC 7919 ffdhe2048) ==="
-# OpenSSL 3.0+ ha gruppi named
-openssl genpkey -algorithm DH -pkeyopt dh_paramgen_prime_len:2048 -pkeyopt dh_paramgen_generator:2 -out dhparams.pem 2>/dev/null
+### Esercizio 4: Forward Secrecy Demo Concettuale
+```python
+# Scenario: Server compromesso DOPO sessioni
 
-echo "=== Generazione chiavi Alice/Bob ==="
-openssl pkey -in dhparams.pem -pubout -out alice_pub.pem 2>/dev/null
-openssl pkey -in dhparams.pem -pubout -out bob_pub.pem 2>/dev/null
+# SENZA Forward Secrecy (RSA key exchange - TLS 1.2 legacy)
+# 1. Client genera premaster secret (48 byte)
+# 2. Cifra con public key server (RSA) → invia
+# 3. Server decifra con private key → premaster secret
+# 4. Deriva session keys
+# ANNI DOPO: Attacker ottiene private key server → decifra TUTTI premaster secret registrati → TUTTE session keys
 
-# Per ECDH (X25519)
-echo -e "\n=== ECDH X25519 ==="
-openssl genpkey -algorithm X25519 -out alice_x25519.pem 2>/dev/null
-openssl genpkey -algorithm X25519 -out bob_x25519.pem 2>/dev/null
-
-openssl pkey -in alice_x25519.pem -pubout -out alice_x25519_pub.pem 2>/dev/null
-openssl pkey -in bob_x25519.pem -pubout -out bob_x25519_pub.pem 2>/dev/null
-
-# Derive shared secret
-echo "=== Shared Secret Alice (con chiave pub Bob) ==="
-openssl pkeyutl -derive -inkey alice_x25519.pem -peerkey bob_x25519_pub.pem -out alice_shared.bin 2>/dev/null
-echo "Shared (hex): $(xxd -p -c 256 alice_shared.bin)"
-
-echo "=== Shared Secret Bob (con chiave pub Alice) ==="
-openssl pkeyutl -derive -inkey bob_x25519.pem -peerkey alice_x25519_pub.pem -out bob_shared.bin 2>/dev/null
-echo "Shared (hex): $(xxd -p -c 256 bob_shared.bin)"
-
-# Verifica uguaglianza
-if cmp -s alice_shared.bin bob_shared.bin; then
-    echo "✅ Shared secrets match!"
-else
-    echo "❌ Mismatch!"
-fi
+# CON Forward Secrecy (ECDHE - TLS 1.3)
+# 1. Client/Server generano chiavi ECDHE EFFIMERE (nuove ogni sessione)
+# 2. Scambiano public key → shared secret = x25519(priv, peer_pub)
+# 3. Distruggono chiavi private effimere DOPO handshake
+# 4. Derivano session keys da shared secret + HKDF
+# ANNI DOPO: Attacker ottiene chiave privata server (certificato)
+#   → Può firmare NUOVI handshake (impersonazione)
+#   → NON può decifrare sessioni PASSATE (chiavi effimere distrutte, shared secret non recuperabile)
 ```
 
 ---
 
 ## ❓ Domande di Richiamo
 
-<details>
-<summary><strong>1. Perché DH classico richiede safe prime ($p = 2q+1$)?</strong></summary>
+1. **DLP vs CDH vs DDH**: Ordine di difficoltà. Se DDH facile → CDH facile? E viceversa?
+2. **Safe Prime**: Perché $p = 2q + 1$ con $q$ primo? Cosa succede con $p$ non safe?
+3. **ECDH vs DH**: A parità di bit sicurezza (128 bit), confronto dimensioni chiavi e performance.
+4. **Forward Secrecy**: TLS 1.2 con `ECDHE_RSA` ha FS? E `RSA` (statico)? TLS 1.3?
+5. **MitM**: In DH, Mallory intercetta $g^a$ e $g^b$, invia $g^{m_A}$ e $g^{m_B}$. Quante chiavi condivise calcola Mallory?
+6. **X25519**: Perché non serve validare public key? Cosa succede se attacker invia punto su twist?
+7. **RFC 7919**: Perché gruppi standardizzati meglio di parametri custom? (Hint: Logjam)
+8. **TLS 1.3 0-RTT**: Ha Forward Secrecy? Perché sì/no?
 
-Per evitare **attacchi Pohlig-Hellman**: se $p-1$ ha fattori piccoli, DLP si riduce a DLP nei sottogruppi (Chinese Remainder Theorem). Safe prime garantisce $p-1 = 2q$ con $q$ primo → un solo sottogruppo grande ordine $q$. RFC 3526 / RFC 7919 forniscono safe prime standardizzate.
-</details>
+<details><summary>💡 Risposte</summary>
 
-<details>
-<summary><strong>2. Differenza tra DHE e ECDHE in TLS?</strong></summary>
-
-**DHE**: DH finito modulo $p$ (2048-4096 bit), lento, chiavi grandi, sub-esponenziale classico. **ECDHE**: DH su curve ellittiche (256-384 bit), veloce, chiavi piccole, esponenziale classico. **TLS 1.3 preferisce ECDHE** (X25519, P-256). DHE ancora supportato per compatibilità ma deprecato per nuovo deploy.
-</details>
-
-<details>
-<summary><strong>3. Cos'è la Forward Secrecy e perché RSA key transport non ce l'ha?</strong></summary>
-
-**Forward Secrecy**: compromissione chiavi a lungo termine **non** permette decifrare sessioni passate. Richiede chiavi **ephemeral** per sessione (DHE/ECDHE). **RSA key transport**: client cifra pre-master secret con chiave pubblica server (statica) → se chiave privata server rubata → **tutte sessioni registrate decifrabili**. TLS 1.3 rimuove RSA key transport per questo.
-</details>
-
-<details>
-<summary><strong>4. Perché X25519 è preferita su NIST P-256?</strong></summary>
-
-- **Montgomery ladder**: costante-tempo intrinseco (no branch su bit segreto)
-- **Solo coordinata $x$**: nessuna validazione punto $y$ richiesta (evita invalid curve attacks)
-- **Twist-secure**: curva twist ordine $4 \times \text{primo}$ → punti su twist non rivelano info
-- **Parametri nothing-up-my-sleeve**: $A=486662$ minimo per ordine corretto
-- **Nessun brevetto**, implementazioni standard (libsodium, OpenSSL, Go, Rust, Zig)
-- **RFC 7748** standard IETF
-</details>
-
-<details>
-<summary><strong>5. A cosa serve HKDF dopo DH/ECDH?</strong></summary>
-
-Output DH **non uniformemente casuale** (es. coordinata $x$ curva non copre tutto $[0, p-1]$). HKDF:
-1. **Extract**: condensa entropia con salt → PRK (pseudorandom key)
-2. **Expand**: deriva **chiavi multiple indipendenti** da PRK via `info` context binding
-3. **Key separation**: chiavi cifratura, MAC, auth derivati indipendentemente
-Senza HKDF: related-key attacks, key reuse, nessuna separazione dominio.
+1. **DLP ≥ CDH ≥ DDH** (DDH più forte = più difficile). Se DDH facile → distinguisci $g^{ab}$ da random → calcoli $g^{ab}$ (CDH facile). Viceversa non vale: CDH facile non implica DDH facile.
+2. Safe prime garantisce sottogruppo ordine $q$ (primo grande) → no small subgroups (ordine 2, fattori piccoli). Senza: attacker forza chiave in sottogruppo piccolo → leak bit chiave privata (Pohlig-Hellman).
+3. **DH-3072** (128-bit sec) vs **X25519** (128-bit sec): chiave pubblica 384 byte vs 32 byte; calcolo ~1000x più lento per DH. X25519 vince in tutto (banda, CPU, memoria, implementazione sicura).
+4. `ECDHE_RSA`: **SÌ** FS (chiave RSA firma parametri ECDHE effimeri). `RSA` statico: **NO** FS. **TLS 1.3**: Solo (EC)DHE → **FS obbligatorio**.
+5. Mallory calcola **2 chiavi condivise**: $s_{A} = (g^{m_A})^a$ con Alice, $s_{B} = (g^{m_B})^b$ con Bob. Decifra traffico Alice↔Mallory e Mallory↔Bob separatamente.
+6. X25519: Montgomery ladder calcola $x$-coordinate only. Qualsiasi 32-byte input → punto su curva **o** twist quadratico (ordine $4 \cdot p'$, $p'$ primo). Twist contribution = 0 (scalar × punto ordine 4 = 0 per scalar multipli di 4). Nessun leak.
+7. **Logjam (2015)**: Precomputazione NFS per primi 512/1024 bit comuni (usati da 80%+ server HTTPS). RFC 7919: primi standardizzati, verificati, nessuno "weak" noto. Prevenzione downgrade a export-grade.
+8. **0-RTT NO FS**: Dati 0-RTT cifrati con chiave derivata da **PSK** (resumption), non da ECDHE fresco. Se PSK compromessa → dati 0-RTT passati decifrabili. Dati 1-RTT (post-handshake) SÌ FS.
 </details>
 
 ---
 
 ## 📚 Riferimenti
 
-- **PDF Sorgente**: `Sicurezza_informatica/05. Diffie-Hellman-Merkle Key Exchange _v3.4.4.pdf`
-- **Diffie, Hellman, Merkle** (1976): "New Directions in Cryptography" — IEEE IT-22(6)
-- **RFC 3526** (MODP Groups): <https://www.rfc-editor.org/rfc/rfc3526>
-- **RFC 7919** (Negotiated FFDHE): <https://www.rfc-editor.org/rfc/rfc7919>
+- **PDF sorgente**: `05. Diffie-Hellman-Merkle Key Exchange _v3.4.4.pdf`
+- **Diffie & Hellman 1976**: "New Directions in Cryptography" — <https://www-ee.stanford.edu/~hellman/publications/24.pdf>
+- **RFC 7919** (Negotiated FFDH Groups): <https://www.rfc-editor.org/rfc/rfc7919>
 - **RFC 7748** (X25519, X448): <https://www.rfc-editor.org/rfc/rfc7748>
-- **RFC 8446** (TLS 1.3): Solo (EC)DHE, HKDF — <https://www.rfc-editor.org/rfc/rfc8446>
-- **Logjam Attack** (2015): <https://weakdh.org/>
-- **Signal Protocol** (Double Ratchet): <https://signal.org/docs/specifications/doubleratchet/>
-- **WireGuard** (Noise_IK): <https://www.wireguard.com/protocol/>
-- **Serious Cryptography** (Aumasson) — Cap. 7, 8
+- **RFC 8446** (TLS 1.3) §7.4 (Key Schedule): <https://www.rfc-editor.org/rfc/rfc8446#section-7.4>
+- **Logjam Attack**: <https://weakdh.org/>
+- **SafeCurves** (Bernstein, Lange): <https://safecurves.cr.yp.to/>
+- **Approfondimento repo**: `Approfondimenti e bibliografia/AritmeticaModulare ITS.pdf` → [[approfondimenti/aritmetica-modulare]]
+- **Collegamenti repo**: [[03-introduzione-crittografia]] (AEAD, HKDF), [[06-rsa-crittografia-pubblica]] (RSA vs DH), [[07-certificati-hashing]] (TLS certificati autenticano DH)
 
 ---
 
-> [!note] **Prossimo modulo**: [[06-rsa-crittografia-pubblica|06 — RSA Crittografia a Chiave Pubblica]] — Fattorizzazione, OAEP, firma digitale, PKCS#1, attacchi a canale laterale.
+> **Navigazione**: [[_MOC]] ← [[04-crittografia-des-aes]] | Modulo 05 | [[06-rsa-crittografia-pubblica]] →
